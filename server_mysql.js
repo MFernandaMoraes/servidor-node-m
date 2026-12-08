@@ -17,7 +17,7 @@ const connection = mysql.createConnection({
   host: 'localhost',
   user: 'root',
   password: '',
-  database: 'supernovast'
+  database: 'auraboutique'
 });
 
 // Conecta ao banco de dados
@@ -27,16 +27,6 @@ connection.connect((err) => {
     return;
   }
   console.log('Conectado ao MySQL com sucesso!');
-
-  // Cria a tabela 'alunos' caso ela não exista
-  const createTableQuery = `
-    CREATE TABLE IF NOT EXISTS alunos(
-      id INT AUTO_INCREMENT PRIMARY KEY,
-      nome VARCHAR(255) NOT NULL
-    )`;
-  connection.query(createTableQuery, (err) => {
-    if (err) console.error('Erro ao criar tabela alunos: ', err.stack);
-  });
 
   // Cria a tabela 'roupas' caso ela não exista
   const createTableRoupasQuery = `
@@ -98,16 +88,16 @@ connection.connect((err) => {
         return;
       }
 
-      // Garante a coluna is_admin caso a tabela cliente já existisse antes
-      connection.query(
-        `ALTER TABLE cliente ADD COLUMN is_admin TINYINT(1) NOT NULL DEFAULT 0`,
-        (err) => {
-          // Ignora erro caso a coluna já exista (ER_DUP_FIELDNAME)
-          if (err && err.code !== 'ER_DUP_FIELDNAME') {
-            console.error('Erro ao alterar tabela cliente: ', err.stack);
-          }
-        }
-      );
+      // // Garante a coluna is_admin caso a tabela cliente já existisse antes
+      // connection.query(
+      //   `ALTER TABLE cliente ADD COLUMN is_admin TINYINT(1) NOT NULL DEFAULT 0`,
+      //   (err) => {
+      //     // Ignora erro caso a coluna já exista (ER_DUP_FIELDNAME)
+      //     if (err && err.code !== 'ER_DUP_FIELDNAME') {
+      //       console.error('Erro ao alterar tabela cliente: ', err.stack);
+      //     }
+      //   }
+      // );
 
       // Cria a tabela intermediária 'cliente_estilo' (N:N) para perfis de estilo (RF01)
       const createTableClienteEstiloQuery = `
@@ -278,17 +268,8 @@ app.get('/clientes', async (req, res) => {
 });
 
 /* =========================================================
-   ROTAS EXISTENTES (ALUNOS, ROUPAS E RF02)
+   ROTAS EXISTENTES (ROUPAS E RF02)
    ========================================================= */
-
-app.get('/alunos', (req, res) => {
-  connection.query('SELECT * FROM alunos', (err, results) => {
-    if (err) {
-      return res.status(500).json({ erro: 'Erro ao buscar alunos' });
-    }
-    res.json(results);
-  });
-});
 
 app.post('/roupas', (req, res) => {
   const { nome, preco, tamanho, estilo, colecao } = req.body;
